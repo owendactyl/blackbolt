@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Class Timer</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    #period {
+      font-size: 1.5em;
+      margin-bottom: 10px;
+    }
+    #timer {
+      font-size: 3em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Time Left</h1>
+  <div id="period">Loading...</div>
+  <div id="timer">--:--</div>
+
+  <script>
+    const schedule = [
+      { name: "Period 1", start: "08:18", end: "09:12" },
+      { name: "Passing Period", start: "09:12", end: "09:18" },
+      { name: "Period 2", start: "09:18", end: "10:10" },
+      { name: "Passing Period", start: "10:10", end: "10:16" },
+      { name: "Period 3", start: "10:16", end: "11:08" },
+      { name: "Passing Period", start: "11:08", end: "11:14" },
+      { name: "Period 4", start: "11:14", end: "12:06" },
+      { name: "Lunch", start: "12:06", end: "12:36" },
+      { name: "Passing Period", start: "12:36", end: "12:43" },
+      { name: "Period 5", start: "12:43", end: "13:35" },
+      { name: "Passing Period", start: "13:35", end: "13:40" },
+      { name: "Period 6", start: "13:40", end: "14:32" }
+    ];
+
+    function getNow() {
+      const now = new Date();
+      return now;
+    }
+
+    function parseTime(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      const t = new Date();
+      t.setHours(h, m, 0, 0);
+      return t;
+    }
+
+    function updateTimer() {
+      const now = getNow();
+      let current = null;
+
+      for (const slot of schedule) {
+        const start = parseTime(slot.start);
+        const end = parseTime(slot.end);
+        if (now >= start && now < end) {
+          current = { ...slot, end };
+          break;
+        }
+      }
+
+      if (!current) {
+        document.getElementById("period").textContent = "School Over 🎉";
+        document.getElementById("timer").textContent = "";
+        return;
+      }
+
+      document.getElementById("period").textContent = current.name;
+
+      const diff = current.end - now;
+      const mins = Math.floor(diff / 1000 / 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("timer").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    setInterval(updateTimer, 1000);
+    updateTimer();
+  </script>
+</body>
+</html>
